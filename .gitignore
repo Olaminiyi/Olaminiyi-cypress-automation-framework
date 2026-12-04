@@ -1,0 +1,14 @@
+
+# Dependencies
+node_modules/
+
+# Cypress generated files
+cypress/screenshots/
+cypress/videos/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Operating system files
+.DS_Store
