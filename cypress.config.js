@@ -1,14 +1,49 @@
 
-const { defineConfig } = require("cypress");
+const { defineConfig } = require('cypress');
+const webpack = require('@cypress/webpack-preprocessor');
+const {
+  addCucumberPreprocessorPlugin,
+} = require('@badeball/cypress-cucumber-preprocessor');
 
 module.exports = defineConfig({
   e2e: {
-    baseUrl: "https://www.saucedemo.com", // define the application url
-    specPattern: "cypress/e2e/**/*.cy.js", // Tells Cypress where to find test specification files.
-    supportFile: "cypress/support/e2e.js", // Identifies the file loaded before E2E tests.
+    baseUrl: 'https://www.saucedemo.com',
 
-    setupNodeEvents(on, config) {
-      // implement node event listeners here
+    specPattern: [
+      'cypress/e2e/**/*.cy.js',
+      'cypress/e2e/**/*.feature',
+    ],
+
+    supportFile: 'cypress/support/e2e.js',
+
+    async setupNodeEvents(on, config) {
+      await addCucumberPreprocessorPlugin(on, config);
+
+      on(
+        'file:preprocessor',
+        webpack({
+          webpackOptions: {
+            resolve: {
+              extensions: ['.js'],
+            },
+            module: {
+              rules: [
+                {
+                  test: /\.feature$/,
+                  use: [
+                    {
+                      loader: '@badeball/cypress-cucumber-preprocessor/webpack',
+                      options: config,
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        })
+      );
+
+      return config;
     },
   },
 });
